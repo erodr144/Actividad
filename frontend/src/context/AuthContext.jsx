@@ -7,13 +7,19 @@ export const AuthProvider = ({ children }) => {
   const [usuario, setUsuario] = useState(null);
   const [token,   setToken]   = useState(() => localStorage.getItem('token'));
   const [cargando, setCargando] = useState(true);
+  const [errorAuth, setErrorAuth] = useState(null);
 
   // Al montar: si hay token guardado, cargar perfil
   useEffect(() => {
     if (token) {
       api.get('/auth/perfil')
         .then(({ data }) => setUsuario(data))
-        .catch(() => cerrarSesion())
+        .catch((err) => {
+          const mensaje = err.response?.data?.error || 'Sesion expirada o invalida';
+          console.warn('Error al cargar perfil:', mensaje);
+          setErrorAuth(mensaje);
+          cerrarSesion();
+        })
         .finally(() => setCargando(false));
     } else {
       setCargando(false);
@@ -35,7 +41,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ usuario, token, cargando, iniciarSesion, cerrarSesion }}>
+    <AuthContext.Provider value={{ usuario, token, cargando, errorAuth, iniciarSesion, cerrarSesion }}>
       {children}
     </AuthContext.Provider>
   );

@@ -15,7 +15,9 @@ export default function PanelMedico() {
   const citasHoy     = citas.filter(c => c.fecha === hoy);
   const citasFuturas = citas.filter(c => c.fecha >  hoy);
 
-  const handleEstado = (id, estado) => actualizarCita(id, { estado });
+  const handleEstado = (id, estado) => {
+    actualizarCita(id, { estado }).catch(() => {});
+  };
 
   return (
     <div className="page">

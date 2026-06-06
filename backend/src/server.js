@@ -12,4 +12,5 @@ sequelize.sync({ alter: true }).then(() => {
   });
 }).catch(err => {
   console.error('Error al conectar la base de datos:', err);
+  process.exit(1);
 });

@@ -24,6 +24,13 @@ api.interceptors.response.use(
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
+
+    if (!error.response) {
+      error.message = 'Error de red: no se pudo conectar con el servidor';
+    } else if (error.response.data?.error) {
+      error.message = error.response.data.error;
+    }
+
     return Promise.reject(error);
   }
 );

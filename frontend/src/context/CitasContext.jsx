@@ -36,24 +36,39 @@ export const CitasProvider = ({ children }) => {
       const data = await citasService.obtenerCitas();
       dispatch({ type: 'EXITO', payload: data });
     } catch (err) {
-      dispatch({ type: 'ERROR', payload: err.message });
+      dispatch({ type: 'ERROR', payload: err.response?.data?.error || err.message });
     }
   };
 
   const crearCita = async (datos) => {
-    const nueva = await citasService.crearCita(datos);
-    dispatch({ type: 'AGREGAR', payload: nueva });
-    return nueva;
+    try {
+      const nueva = await citasService.crearCita(datos);
+      dispatch({ type: 'AGREGAR', payload: nueva });
+      return nueva;
+    } catch (err) {
+      dispatch({ type: 'ERROR', payload: err.response?.data?.error || err.message });
+      throw err;
+    }
   };
 
   const actualizarCita = async (id, datos) => {
-    const actualizada = await citasService.actualizarEstado(id, datos);
-    dispatch({ type: 'ACTUALIZAR', payload: actualizada });
+    try {
+      const actualizada = await citasService.actualizarEstado(id, datos);
+      dispatch({ type: 'ACTUALIZAR', payload: actualizada });
+    } catch (err) {
+      dispatch({ type: 'ERROR', payload: err.response?.data?.error || err.message });
+      throw err;
+    }
   };
 
   const eliminarCita = async (id) => {
-    await citasService.eliminarCita(id);
-    dispatch({ type: 'ELIMINAR', payload: id });
+    try {
+      await citasService.eliminarCita(id);
+      dispatch({ type: 'ELIMINAR', payload: id });
+    } catch (err) {
+      dispatch({ type: 'ERROR', payload: err.response?.data?.error || err.message });
+      throw err;
+    }
   };
 
   return (

@@ -21,7 +21,7 @@ export default function AgendarCita() {
         setMedicos(data);
         if (data.length > 0) setForm(prev => ({ ...prev, medicoId: data[0].id }));
       })
-      .catch(() => setError('No se pudieron cargar los medicos'));
+      .catch((err) => setError(err.response?.data?.error || err.message || 'No se pudieron cargar los medicos'));
   }, []);
 
   const handleChange = (e) =>
