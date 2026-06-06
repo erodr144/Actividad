@@ -1,6 +1,15 @@
 const router = require('express').Router();
+const rateLimit = require('express-rate-limit');
 const { registro, login, perfil } = require('../controllers/authController');
 const { verificarToken } = require('../middlewares/auth');
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { error: 'Demasiados intentos, intente de nuevo en 15 minutos' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 /**
  * @swagger
@@ -27,7 +36,7 @@ const { verificarToken } = require('../middlewares/auth');
  *       201: { description: Usuario creado }
  *       409: { description: Correo ya registrado }
  */
-router.post('/registro', registro);
+router.post('/registro', authLimiter, registro);
 
 /**
  * @swagger
@@ -49,7 +58,7 @@ router.post('/registro', registro);
  *       200: { description: Token JWT y datos del usuario }
  *       401: { description: Credenciales invalidas }
  */
-router.post('/login', login);
+router.post('/login', authLimiter, login);
 
 /**
  * @swagger

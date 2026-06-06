@@ -4,7 +4,8 @@ const { sequelize } = require('./models');
 
 const PORT = process.env.PORT || 4000;
 
-sequelize.sync({ alter: true }).then(() => {
+const syncOptions = process.env.NODE_ENV === 'production' ? {} : { alter: true };
+sequelize.sync(syncOptions).then(() => {
   console.log('Base de datos sincronizada');
   app.listen(PORT, () => {
     console.log(`Servidor corriendo en http://localhost:${PORT}`);

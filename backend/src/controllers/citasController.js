@@ -20,6 +20,9 @@ exports.listarCitas = async (req, res, next) => {
   }
 };
 
+const esPropietario = (cita, usuarioId) =>
+  cita.medicoId === usuarioId || cita.pacienteId === usuarioId;
+
 exports.obtenerCita = async (req, res, next) => {
   try {
     const cita = await Cita.findByPk(req.params.id, {
@@ -29,6 +32,9 @@ exports.obtenerCita = async (req, res, next) => {
       ],
     });
     if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
+    if (!esPropietario(cita, req.usuario.id)) {
+      return res.status(403).json({ error: 'No tiene acceso a esta cita' });
+    }
     res.json(cita);
   } catch (error) {
     next(error);
@@ -55,6 +61,9 @@ exports.actualizarEstado = async (req, res, next) => {
   try {
     const cita = await Cita.findByPk(req.params.id);
     if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
+    if (!esPropietario(cita, req.usuario.id)) {
+      return res.status(403).json({ error: 'No tiene acceso a esta cita' });
+    }
 
     const { estado, notas } = req.body;
     await cita.update({ estado, ...(notas && { notas }) });
@@ -68,6 +77,9 @@ exports.eliminarCita = async (req, res, next) => {
   try {
     const cita = await Cita.findByPk(req.params.id);
     if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
+    if (!esPropietario(cita, req.usuario.id)) {
+      return res.status(403).json({ error: 'No tiene acceso a esta cita' });
+    }
     await cita.destroy();
     res.json({ mensaje: 'Cita eliminada' });
   } catch (error) {
