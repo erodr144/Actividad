@@ -68,7 +68,7 @@ export default function Registro() {
           <div className="form-group">
             <label>Contrasena</label>
             <input name="password" type="password" value={form.password}
-              onChange={handleChange} placeholder="Minimo 6 caracteres" required />
+              onChange={handleChange} placeholder="Minimo 8 caracteres" minLength={8} required />
           </div>
 
           <div className="form-row">

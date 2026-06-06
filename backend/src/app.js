@@ -1,5 +1,6 @@
 const express       = require('express');
 const cors          = require('cors');
+const helmet        = require('helmet');
 const swaggerUi     = require('swagger-ui-express');
 const swaggerJsdoc  = require('swagger-jsdoc');
 
@@ -11,7 +12,12 @@ const medicosRoutes   = require('./routes/medicos');
 const app = express();
 
 // ── Middlewares globales ──────────────────────────────────────────────────────
-app.use(cors());
+app.use(helmet());
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 app.use(express.json());
 
 // ── Swagger ───────────────────────────────────────────────────────────────────
@@ -33,7 +39,9 @@ const swaggerOptions = {
   apis: ['./src/routes/*.js'],
 };
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+if (process.env.NODE_ENV !== 'production') {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 // ── Rutas de la API ───────────────────────────────────────────────────────────
 app.use('/api/auth',      authRoutes);
@@ -47,7 +55,10 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'MediConnect
 // ── Middleware de errores ─────────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {
   console.error(err.stack);
-  res.status(err.status || 500).json({ error: err.message || 'Error interno del servidor' });
+  const message = process.env.NODE_ENV === 'production'
+    ? 'Error interno del servidor'
+    : (err.message || 'Error interno del servidor');
+  res.status(err.status || 500).json({ error: message });
 });
 
 module.exports = app;
