@@ -12,7 +12,7 @@ export default function useAsyncAction() {
       return result;
     } catch (err) {
       setError(err.response?.data?.error || fallbackError);
-      throw err;
+      return undefined;
     } finally {
       setCargando(false);
     }

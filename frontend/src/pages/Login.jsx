@@ -11,11 +11,11 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await execute(
+    const result = await execute(
       () => iniciarSesion(form),
       { fallbackError: 'Error al iniciar sesion' }
     );
-    navigate('/');
+    if (result) navigate('/');
   };
 
   return (

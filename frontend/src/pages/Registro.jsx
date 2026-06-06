@@ -16,10 +16,11 @@ export default function Registro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setExito('');
-    await execute(
+    const result = await execute(
       () => api.post('/auth/registro', form),
       { fallbackError: 'Error al registrarse' }
     );
+    if (!result) return;
     setExito('Cuenta creada exitosamente. Redirigiendo...');
     setTimeout(() => navigate('/login'), 2000);
   };

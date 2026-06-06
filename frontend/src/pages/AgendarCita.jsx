@@ -26,11 +26,11 @@ export default function AgendarCita() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await execute(
+    const result = await execute(
       () => crearCita(form),
       { fallbackError: 'Error al agendar la cita' }
     );
-    navigate('/');
+    if (result) navigate('/');
   };
 
   const hoy = new Date().toISOString().split('T')[0];
