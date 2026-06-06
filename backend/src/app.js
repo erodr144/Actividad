@@ -47,7 +47,14 @@ app.get('/api/health', (_req, res) => res.json({ status: 'ok', app: 'MediConnect
 // ── Middleware de errores ─────────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {
   console.error(err.stack);
-  res.status(err.status || 500).json({ error: err.message || 'Error interno del servidor' });
+
+  const status = err.status || 500;
+
+  if (status >= 500) {
+    return res.status(status).json({ error: 'Error interno del servidor' });
+  }
+
+  res.status(status).json({ error: err.message || 'Error del servidor' });
 });
 
 module.exports = app;

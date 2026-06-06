@@ -38,9 +38,31 @@ exports.obtenerCita = async (req, res, next) => {
 exports.crearCita = async (req, res, next) => {
   try {
     const { pacienteId, medicoId, fecha, hora, especialidad, motivo } = req.body;
+
+    if (!fecha || !hora || !especialidad) {
+      return res.status(400).json({ error: 'Fecha, hora y especialidad son obligatorios' });
+    }
+
+    const resolvedMedicoId = req.usuario.rol === 'medico' ? req.usuario.id : medicoId;
+    if (!resolvedMedicoId) {
+      return res.status(400).json({ error: 'Se requiere un medico para la cita' });
+    }
+
+    const medico = await Usuario.findByPk(resolvedMedicoId);
+    if (!medico || medico.rol !== 'medico') {
+      return res.status(404).json({ error: 'Medico no encontrado' });
+    }
+
+    if (pacienteId) {
+      const paciente = await Usuario.findByPk(pacienteId);
+      if (!paciente || paciente.rol !== 'paciente') {
+        return res.status(404).json({ error: 'Paciente no encontrado' });
+      }
+    }
+
     const nuevaCita = await Cita.create({
       pacienteId,
-      medicoId: req.usuario.rol === 'medico' ? req.usuario.id : medicoId,
+      medicoId: resolvedMedicoId,
       fecha, hora, especialidad, motivo,
       estado: 'pendiente',
       enlaceVideo: `https://meet.mediconnect.co/${Date.now()}`,
@@ -57,7 +79,12 @@ exports.actualizarEstado = async (req, res, next) => {
     if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
 
     const { estado, notas } = req.body;
-    await cita.update({ estado, ...(notas && { notas }) });
+    const estadosValidos = ['pendiente', 'confirmada', 'cancelada', 'completada'];
+    if (estado && !estadosValidos.includes(estado)) {
+      return res.status(400).json({ error: `Estado invalido. Valores permitidos: ${estadosValidos.join(', ')}` });
+    }
+
+    await cita.update({ ...(estado && { estado }), ...(notas && { notas }) });
     res.json(cita);
   } catch (error) {
     next(error);

@@ -6,6 +6,10 @@ exports.registro = async (req, res, next) => {
   try {
     const { nombre, email, password, rol, documento, telefono, especialidad } = req.body;
 
+    if (!nombre || !email || !password) {
+      return res.status(400).json({ error: 'Nombre, email y password son obligatorios' });
+    }
+
     const existe = await Usuario.findOne({ where: { email } });
     if (existe) return res.status(409).json({ error: 'El correo ya esta registrado' });
 
@@ -27,6 +31,10 @@ exports.registro = async (req, res, next) => {
 exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email y password son obligatorios' });
+    }
 
     const usuario = await Usuario.findOne({ where: { email } });
     if (!usuario) return res.status(401).json({ error: 'Credenciales invalidas' });
@@ -54,6 +62,9 @@ exports.perfil = async (req, res, next) => {
     const usuario = await Usuario.findByPk(req.usuario.id, {
       attributes: { exclude: ['password'] },
     });
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
     res.json(usuario);
   } catch (error) {
     next(error);

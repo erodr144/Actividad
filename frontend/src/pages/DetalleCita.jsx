@@ -14,7 +14,7 @@ export default function DetalleCita() {
   useEffect(() => {
     citasService.obtenerCita(id)
       .then(data => setCita(data))
-      .catch(() => setError('No se pudo cargar la cita'))
+      .catch((err) => setError(err.response?.data?.error || err.message || 'No se pudo cargar la cita'))
       .finally(() => setCargando(false));
   }, [id]);
 

@@ -14,7 +14,9 @@ export default function PanelPaciente() {
   const pendientes  = citas.filter(c => c.estado === 'pendiente'  || c.estado === 'confirmada');
   const historial   = citas.filter(c => c.estado === 'completada' || c.estado === 'cancelada');
 
-  const cancelar = (id) => actualizarCita(id, { estado: 'cancelada' });
+  const cancelar = (id) => {
+    actualizarCita(id, { estado: 'cancelada' }).catch(() => {});
+  };
 
   return (
     <div className="page">
