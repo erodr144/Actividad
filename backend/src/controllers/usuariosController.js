@@ -1,37 +1,27 @@
-const { Usuario } = require('../models');
+const { Usuario }  = require('../models');
+const asyncHandler = require('../utils/asyncHandler');
+const findOrFail   = require('../utils/findOrFail');
 
-exports.listarPacientes = async (req, res, next) => {
-  try {
-    const pacientes = await Usuario.findAll({
-      where: { rol: 'paciente' },
-      attributes: { exclude: ['password'] },
-    });
-    res.json(pacientes);
-  } catch (error) {
-    next(error);
-  }
-};
+exports.listarPacientes = asyncHandler(async (_req, res) => {
+  const pacientes = await Usuario.findAll({
+    where: { rol: 'paciente' },
+    attributes: { exclude: ['password'] },
+  });
+  res.json(pacientes);
+});
 
-exports.listarMedicos = async (req, res, next) => {
-  try {
-    const medicos = await Usuario.findAll({
-      where: { rol: 'medico' },
-      attributes: ['id', 'nombre', 'especialidad', 'email', 'telefono'],
-    });
-    res.json(medicos);
-  } catch (error) {
-    next(error);
-  }
-};
+exports.listarMedicos = asyncHandler(async (_req, res) => {
+  const medicos = await Usuario.findAll({
+    where: { rol: 'medico' },
+    attributes: ['id', 'nombre', 'especialidad', 'email', 'telefono'],
+  });
+  res.json(medicos);
+});
 
-exports.obtenerUsuario = async (req, res, next) => {
-  try {
-    const usuario = await Usuario.findByPk(req.params.id, {
-      attributes: { exclude: ['password'] },
-    });
-    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado' });
-    res.json(usuario);
-  } catch (error) {
-    next(error);
-  }
-};
+exports.obtenerUsuario = asyncHandler(async (req, res) => {
+  const usuario = await findOrFail(Usuario, req.params.id, {
+    label: 'Usuario',
+    queryOptions: { attributes: { exclude: ['password'] } },
+  });
+  res.json(usuario);
+});

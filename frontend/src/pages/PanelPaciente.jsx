@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth }  from '../context/AuthContext';
 import { useCitas } from '../context/CitasContext';
-import CitaCard     from '../components/CitaCard';
-import Navbar       from '../components/Navbar';
+import CitaCard       from '../components/CitaCard';
+import Navbar         from '../components/Navbar';
+import StatusMessage  from '../components/StatusMessage';
 
 export default function PanelPaciente() {
   const { usuario } = useAuth();
@@ -28,8 +29,7 @@ export default function PanelPaciente() {
           <Link to="/citas/nueva" className="btn btn--primary">+ Agendar cita</Link>
         </header>
 
-        {cargando && <div className="loading">Cargando...</div>}
-        {error    && <div className="alert alert--error">{error}</div>}
+        <StatusMessage cargando={cargando} error={error} />
 
         <section className="section">
           <h2 className="section__title">Citas activas</h2>

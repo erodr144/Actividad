@@ -1,8 +1,9 @@
-// DetalleCita.jsx
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { citasService } from '../services/citasService';
-import Navbar from '../components/Navbar';
+import Navbar        from '../components/Navbar';
+import StatusMessage from '../components/StatusMessage';
+import { formatFechaCO } from '../utils/formatDate';
 
 export default function DetalleCita() {
   const { id } = useParams();
@@ -18,9 +19,9 @@ export default function DetalleCita() {
       .finally(() => setCargando(false));
   }, [id]);
 
-  if (cargando) return <div className="loading">Cargando...</div>;
-  if (error)    return <div className="alert alert--error">{error}</div>;
-  if (!cita)    return null;
+  if (cargando || error || !cita) {
+    return <StatusMessage cargando={cargando} error={error} />;
+  }
 
   return (
     <div className="page">
@@ -37,7 +38,7 @@ export default function DetalleCita() {
             <span className="detail-label">Especialidad:</span>
             <span>{cita.especialidad}</span>
             <span className="detail-label">Fecha:</span>
-            <span>{new Date(cita.fecha + 'T00:00:00').toLocaleDateString('es-CO')}</span>
+            <span>{formatFechaCO(cita.fecha)}</span>
             <span className="detail-label">Hora:</span>
             <span>{cita.hora}</span>
             <span className="detail-label">Estado:</span>

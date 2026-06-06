@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatFechaCO } from '../utils/formatDate';
 
 const ESTADO_LABELS = {
   pendiente:  'Pendiente',
@@ -23,7 +24,7 @@ export default function CitaCard({ cita, onCambiarEstado, esPaciente, soloLectur
       </h3>
 
       <p className="cita-card__fecha">
-        📅 {new Date(fecha + 'T00:00:00').toLocaleDateString('es-CO', {
+        📅 {formatFechaCO(fecha, {
           weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
         })} &nbsp; 🕐 {hora}
       </p>
