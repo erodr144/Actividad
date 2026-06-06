@@ -2,19 +2,19 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCitas }        from '../context/CitasContext';
 import { medicosService }  from '../services/citasService';
-import Navbar from '../components/Navbar';
+import Navbar         from '../components/Navbar';
+import useForm        from '../hooks/useForm';
+import useAsyncAction from '../hooks/useAsyncAction';
 
 export default function AgendarCita() {
-  const [medicos,  setMedicos]  = useState([]);
-  const [form,     setForm]     = useState({
+  const [medicos, setMedicos] = useState([]);
+  const { form, setForm, handleChange } = useForm({
     medicoId: '', pacienteId: '', fecha: '', hora: '', especialidad: '', motivo: '',
   });
-  const [error,    setError]    = useState('');
-  const [cargando, setCargando] = useState(false);
+  const { error, setError, cargando, execute } = useAsyncAction();
   const { crearCita } = useCitas();
   const navigate = useNavigate();
 
-  // Cargar lista de medicos al montar — useEffect
   useEffect(() => {
     medicosService.listar()
       .then(data => {
@@ -24,21 +24,13 @@ export default function AgendarCita() {
       .catch(() => setError('No se pudieron cargar los medicos'));
   }, []);
 
-  const handleChange = (e) =>
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setCargando(true);
-    try {
-      await crearCita(form);
-      navigate('/');
-    } catch (err) {
-      setError(err.response?.data?.error || 'Error al agendar la cita');
-    } finally {
-      setCargando(false);
-    }
+    const result = await execute(
+      () => crearCita(form),
+      { fallbackError: 'Error al agendar la cita' }
+    );
+    if (result) navigate('/');
   };
 
   const hoy = new Date().toISOString().split('T')[0];

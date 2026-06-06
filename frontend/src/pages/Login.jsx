@@ -1,29 +1,21 @@
-import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import useForm        from '../hooks/useForm';
+import useAsyncAction from '../hooks/useAsyncAction';
 
 export default function Login() {
-  const [form,  setForm]  = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
-  const [cargando, setCargando] = useState(false);
+  const { form, handleChange }     = useForm({ email: '', password: '' });
+  const { error, cargando, execute } = useAsyncAction();
   const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) =>
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setCargando(true);
-    try {
-      await iniciarSesion(form);
-      navigate('/');
-    } catch (err) {
-      setError(err.response?.data?.error || 'Error al iniciar sesion');
-    } finally {
-      setCargando(false);
-    }
+    const result = await execute(
+      () => iniciarSesion(form),
+      { fallbackError: 'Error al iniciar sesion' }
+    );
+    if (result) navigate('/');
   };
 
   return (

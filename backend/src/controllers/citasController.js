@@ -1,76 +1,60 @@
 const { Cita, Usuario } = require('../models');
+const asyncHandler      = require('../utils/asyncHandler');
+const findOrFail        = require('../utils/findOrFail');
 
-exports.listarCitas = async (req, res, next) => {
-  try {
-    const where = req.usuario.rol === 'medico'
-      ? { medicoId: req.usuario.id }
-      : { pacienteId: req.usuario.id };
-
-    const citas = await Cita.findAll({
-      where,
-      include: [
-        { model: Usuario, as: 'medico',    attributes: ['id', 'nombre', 'especialidad'] },
-        { model: Usuario, as: 'paciente',  attributes: ['id', 'nombre', 'documento'] },
-      ],
-      order: [['fecha', 'ASC'], ['hora', 'ASC']],
-    });
-    res.json(citas);
-  } catch (error) {
-    next(error);
-  }
+const CITA_INCLUDES = {
+  list: [
+    { model: Usuario, as: 'medico',   attributes: ['id', 'nombre', 'especialidad'] },
+    { model: Usuario, as: 'paciente', attributes: ['id', 'nombre', 'documento'] },
+  ],
+  detail: [
+    { model: Usuario, as: 'medico',   attributes: ['id', 'nombre', 'especialidad', 'email'] },
+    { model: Usuario, as: 'paciente', attributes: ['id', 'nombre', 'documento', 'telefono'] },
+  ],
 };
 
-exports.obtenerCita = async (req, res, next) => {
-  try {
-    const cita = await Cita.findByPk(req.params.id, {
-      include: [
-        { model: Usuario, as: 'medico',   attributes: ['id', 'nombre', 'especialidad', 'email'] },
-        { model: Usuario, as: 'paciente', attributes: ['id', 'nombre', 'documento', 'telefono'] },
-      ],
-    });
-    if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
-    res.json(cita);
-  } catch (error) {
-    next(error);
-  }
-};
+exports.listarCitas = asyncHandler(async (req, res) => {
+  const where = req.usuario.rol === 'medico'
+    ? { medicoId: req.usuario.id }
+    : { pacienteId: req.usuario.id };
 
-exports.crearCita = async (req, res, next) => {
-  try {
-    const { pacienteId, medicoId, fecha, hora, especialidad, motivo } = req.body;
-    const nuevaCita = await Cita.create({
-      pacienteId,
-      medicoId: req.usuario.rol === 'medico' ? req.usuario.id : medicoId,
-      fecha, hora, especialidad, motivo,
-      estado: 'pendiente',
-      enlaceVideo: `https://meet.mediconnect.co/${Date.now()}`,
-    });
-    res.status(201).json(nuevaCita);
-  } catch (error) {
-    next(error);
-  }
-};
+  const citas = await Cita.findAll({
+    where,
+    include: CITA_INCLUDES.list,
+    order: [['fecha', 'ASC'], ['hora', 'ASC']],
+  });
+  res.json(citas);
+});
 
-exports.actualizarEstado = async (req, res, next) => {
-  try {
-    const cita = await Cita.findByPk(req.params.id);
-    if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
+exports.obtenerCita = asyncHandler(async (req, res) => {
+  const cita = await findOrFail(Cita, req.params.id, {
+    label: 'Cita',
+    queryOptions: { include: CITA_INCLUDES.detail },
+  });
+  res.json(cita);
+});
 
-    const { estado, notas } = req.body;
-    await cita.update({ estado, ...(notas && { notas }) });
-    res.json(cita);
-  } catch (error) {
-    next(error);
-  }
-};
+exports.crearCita = asyncHandler(async (req, res) => {
+  const { pacienteId, medicoId, fecha, hora, especialidad, motivo } = req.body;
+  const nuevaCita = await Cita.create({
+    pacienteId,
+    medicoId: req.usuario.rol === 'medico' ? req.usuario.id : medicoId,
+    fecha, hora, especialidad, motivo,
+    estado: 'pendiente',
+    enlaceVideo: `https://meet.mediconnect.co/${Date.now()}`,
+  });
+  res.status(201).json(nuevaCita);
+});
 
-exports.eliminarCita = async (req, res, next) => {
-  try {
-    const cita = await Cita.findByPk(req.params.id);
-    if (!cita) return res.status(404).json({ error: 'Cita no encontrada' });
-    await cita.destroy();
-    res.json({ mensaje: 'Cita eliminada' });
-  } catch (error) {
-    next(error);
-  }
-};
+exports.actualizarEstado = asyncHandler(async (req, res) => {
+  const cita = await findOrFail(Cita, req.params.id, { label: 'Cita' });
+  const { estado, notas } = req.body;
+  await cita.update({ estado, ...(notas && { notas }) });
+  res.json(cita);
+});
+
+exports.eliminarCita = asyncHandler(async (req, res) => {
+  const cita = await findOrFail(Cita, req.params.id, { label: 'Cita' });
+  await cita.destroy();
+  res.json({ mensaje: 'Cita eliminada' });
+});

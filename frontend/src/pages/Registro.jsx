@@ -1,33 +1,28 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/axiosInstance';
+import useForm        from '../hooks/useForm';
+import useAsyncAction from '../hooks/useAsyncAction';
 
 export default function Registro() {
-  const [form, setForm] = useState({
+  const { form, handleChange } = useForm({
     nombre: '', email: '', password: '', rol: 'paciente',
     documento: '', telefono: '', especialidad: '',
   });
-  const [error,    setError]    = useState('');
-  const [exito,    setExito]    = useState('');
-  const [cargando, setCargando] = useState(false);
+  const { error, cargando, execute } = useAsyncAction();
+  const [exito, setExito] = useState('');
   const navigate = useNavigate();
-
-  const handleChange = (e) =>
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(''); setExito('');
-    setCargando(true);
-    try {
-      await api.post('/auth/registro', form);
-      setExito('Cuenta creada exitosamente. Redirigiendo...');
-      setTimeout(() => navigate('/login'), 2000);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Error al registrarse');
-    } finally {
-      setCargando(false);
-    }
+    setExito('');
+    const result = await execute(
+      () => api.post('/auth/registro', form),
+      { fallbackError: 'Error al registrarse' }
+    );
+    if (!result) return;
+    setExito('Cuenta creada exitosamente. Redirigiendo...');
+    setTimeout(() => navigate('/login'), 2000);
   };
 
   return (
